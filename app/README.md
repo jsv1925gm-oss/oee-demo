@@ -12,7 +12,6 @@
 ## Запуск
 
 ```bash
-cd app
 npm ci
 npx expo start
 ```
