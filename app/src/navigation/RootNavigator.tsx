@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import AddDowntimeScreen from '../screens/AddDowntimeScreen';
 import DashboardScreen from '../screens/DashboardScreen';
@@ -28,15 +29,30 @@ export type TabParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
+// На части Android-устройств safe-area-context отдаёт insets.bottom = 0,
+// хотя системная навигация перекрывает низ экрана. Тогда считаем отступ
+// как разницу между полной высотой экрана и областью окна.
+function useTabBarBottomInset(): number {
+  const insets = useSafeAreaInsets();
+  if (insets.bottom > 0 || Platform.OS !== 'android') return insets.bottom;
+  const screenHeight = Dimensions.get('screen').height;
+  const windowHeight = Dimensions.get('window').height;
+  return Math.max(0, screenHeight - windowHeight - insets.top);
+}
+
 function Tabs() {
   const { user } = useAuth();
+  const bottomInset = useTabBarBottomInset();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          { height: 60 + bottomInset, paddingBottom: 6 + bottomInset },
+        ],
         tabBarLabelStyle: styles.tabLabel,
         tabBarIcon: ({ focused, color, size }) => {
           const icon =
@@ -134,9 +150,7 @@ const styles = StyleSheet.create({
   tabBar: {
     backgroundColor: colors.card,
     borderTopColor: colors.border,
-    height: 60,
     paddingTop: 6,
-    paddingBottom: 6,
   },
   tabLabel: {
     fontSize: 11,

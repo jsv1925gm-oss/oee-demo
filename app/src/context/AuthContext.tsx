@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DEMO_USERS } from '../data/mock';
-import { loadSession, saveSession } from '../storage';
+import { loadSession, REMEMBER_SESSION, saveSession } from '../storage';
 import { User } from '../types';
 
 interface AuthValue {
@@ -17,6 +17,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!REMEMBER_SESSION) {
+      setLoading(false);
+      return;
+    }
     let alive = true;
     (async () => {
       const savedId = await loadSession();
@@ -39,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!found) {
       return { ok: false, error: 'Неверный логин или пароль' };
     }
-    await saveSession(found.id);
+    if (REMEMBER_SESSION) await saveSession(found.id);
     setUser(found);
     return { ok: true };
   };

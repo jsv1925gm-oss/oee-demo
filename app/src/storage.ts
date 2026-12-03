@@ -4,6 +4,9 @@ import { Downtime } from './types';
 const SESSION_KEY = 'oee.session.v1';
 const DOWNTIME_KEY = 'oee.downtimes.v1';
 
+// false — при каждом запуске показывать экран входа (сессия не запоминается)
+export const REMEMBER_SESSION = false;
+
 export async function loadSession(): Promise<string | null> {
   try {
     return await AsyncStorage.getItem(SESSION_KEY);
